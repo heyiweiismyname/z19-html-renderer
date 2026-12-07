@@ -1,0 +1,24 @@
+/* Z19 · HTML 消息渲染器 —— 无外框，直接贴合消息流 */
+
+.z19-render,
+.z19-frame {
+    display: block;
+    width: 100%;
+    border: 0;
+    margin: 0;
+    padding: 0;
+    background: transparent;
+    box-shadow: none;
+}
+
+.z19-frame {
+    overflow: hidden;
+    min-height: 80px;
+    line-height: 0;
+    vertical-align: top;
+}
+
+/* 消息气泡本身不要因为 iframe 产生内边距错位 */
+.mes_text > .z19-frame {
+    vertical-align: top;
+}
