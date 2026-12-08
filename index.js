@@ -1690,7 +1690,7 @@ function feed(d) {
         const q = document.getElementById('cnQ');
         const go = document.getElementById('cnGo');
         const send = (text) => {
-          const cmd = '在映像馆搜索：' + text;
+          const cmd = '生成恐怖映像馆的应用主页，搜索：' + text;
           let ok = false;
           try {
             const pd = window.parent.document;
@@ -2293,7 +2293,7 @@ function feed(d) {
       <div class="yhd">
         <div class="row1">
           <div class="logo">闲鱼</div>
-          <div class="sbox">🔍 ${esc(d.searchHint || '搜索你想要的宝贝')}</div>
+          <div class="sbox xyq">🔍 ${esc(d.searchHint || '搜索你想要的宝贝')}</div>
           <div class="ic">扫</div>
           <div class="ic">信</div>
         </div>
@@ -2652,7 +2652,7 @@ function feed(d) {
       <script>
         const q = document.getElementById('pddQ'), go = document.getElementById('pddGo');
         const send = (text) => {
-          const cmd = '在拼夕夕搜索：' + text;
+          const cmd = '生成嫖多多的应用主页，搜索：' + text;
           let ok = false;
           try {
             const pd = window.parent.document, ta = pd.getElementById('send_textarea');
@@ -2980,139 +2980,287 @@ function orderHTML(d) {
 const __m_qq = (() => {
 
 /**
- * 抠抠（QQ 色情化版）模板
- * 三种视图：
- *   home()  会话列表主页（手机壳样式）
- *   group() 群聊气泡（无壳、透明，直接塞进酒馆正文）
- *   dm()    私聊气泡（同上）
- * 内容全部来自模型 JSON；除指令外不含任何固定文案。
+ * 抠抠（QQ 皮）模板 —— 尽量贴近手机 QQ 的观感
+ *   home()  消息列表主页（白）
+ *   group() 群聊气泡（无壳，贴正文）
+ *   dm()    私聊气泡（无壳，贴正文）
  */
 
 const esc = (s) => String(s == null ? '' : s)
     .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 
-const A = '#c02b6d';        // 抠抠主色（暗玫红）
-const A2 = '#ff5c8a';
+const BLUE = '#12b7f5';   // QQ 蓝（我方气泡）
+const PINK = '#ff5c8a';   // 强调（未读/角标）
 
-const shell = (body, bg = '#f2f3f5') => `<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1"><title>抠抠</title>
-<style>
-  *{box-sizing:border-box}
-  html,body{margin:0;padding:0;width:100%;max-width:460px;margin:0 auto;
-    font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;background:${bg};color:#1a1a1a}
-</style></head><body>${body}</body></html>`;
-
-/* ============================ 主页（会话列表） ============================ */
+/* ---------------- 主页（消息列表） ---------------- */
 function home(d) {
     const rows = (d.chats || []).map(c => `
-      <div style="display:flex;gap:11px;padding:12px 14px;background:#fff;border-bottom:1px solid #f0f0f0">
-        <div style="width:46px;height:46px;border-radius:${c.type === 'group' ? '12px' : '50%'};flex:0 0 46px;
-          display:grid;place-items:center;font-size:18px;font-weight:800;color:#fff;
-          background:linear-gradient(150deg,${A2},${A})">${esc(c.avatar || (c.name || '会').slice(0, 1))}</div>
-        <div style="flex:1;min-width:0">
-          <div style="display:flex;justify-content:space-between;gap:8px">
-            <b style="font-size:14.5px">${esc(c.name || '示例会话')}</b>
-            <span style="font-size:10.5px;color:#a0a4ab;flex:0 0 auto">${esc(c.time || '示例时间')}</span>
-          </div>
-          <div style="font-size:12px;color:#8b8f96;margin-top:5px;overflow:hidden;
-            text-overflow:ellipsis;white-space:nowrap">${esc(c.preview || '示例预览')}</div>
+      <div style="display:flex;align-items:center;gap:12px;padding:11px 14px;background:#fff">
+        <div style="position:relative;flex:0 0 48px">
+          <div style="width:48px;height:48px;border-radius:${c.type === 'group' ? '50%' : '50%'};
+            display:grid;place-items:center;font-size:17px;font-weight:700;color:#fff;
+            background:${c.type === 'group' ? '#5b8ff9' : '#ffb3c7'}">${esc(c.avatar || (c.name || '会').slice(0, 1))}</div>
         </div>
-        ${c.badge ? `<div style="align-self:center;min-width:18px;height:18px;border-radius:9px;background:#ff3b30;
-          color:#fff;font-size:10.5px;font-weight:800;display:grid;place-items:center;padding:0 5px">${esc(c.badge)}</div>` : ''}
+        <div style="flex:1;min-width:0;border-bottom:1px solid #f2f2f2;padding-bottom:11px;margin-bottom:-11px">
+          <div style="display:flex;align-items:baseline;gap:6px">
+            <span style="font-size:15px;font-weight:600;color:#111;max-width:62%;overflow:hidden;
+              text-overflow:ellipsis;white-space:nowrap">${esc(c.name || '示例会话')}</span>
+            ${c.tag ? `<span style="font-size:9px;color:#8a8f99;background:#f2f3f5;border-radius:3px;padding:1px 4px">${esc(c.tag)}</span>` : ''}
+            <span style="margin-left:auto;font-size:11px;color:#b0b4bb;flex:0 0 auto">${esc(c.time || '')}</span>
+          </div>
+          <div style="display:flex;align-items:center;gap:6px;margin-top:5px">
+            <span style="font-size:12.5px;color:#9aa0a6;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1">
+              ${esc(c.preview || '')}</span>
+            ${c.badge ? `<span style="min-width:17px;height:17px;border-radius:9px;background:${c.type === 'group' ? PINK : '#ff3b30'};
+              color:#fff;font-size:10.5px;font-weight:600;display:grid;place-items:center;padding:0 5px;flex:0 0 auto">${esc(c.badge)}</span>` : ''}
+          </div>
+        </div>
       </div>`).join('');
 
-    const tabs = (d.tabs || ['消息', '联系人', '群聊', '空间']).map((t, i) =>
-        `<span style="font-size:13px;font-weight:${i === 0 ? 800 : 600};color:${i === 0 ? '#fff' : 'rgba(255,255,255,.72)'}">${esc(t)}</span>`).join('');
-
     const body = `
-      <div style="background:linear-gradient(180deg,${A},#a02159);padding:14px 14px 12px;color:#fff">
+      <div style="background:#fff;padding:10px 12px 8px;position:sticky;top:0;z-index:2">
         <div style="display:flex;align-items:center;gap:10px">
-          <div style="width:38px;height:38px;border-radius:50%;background:rgba(255,255,255,.22);
-            display:grid;place-items:center;font-size:17px;font-weight:800">${esc(d.avatar || '抠')}</div>
-          <div style="flex:1">
-            <div style="font-size:15px;font-weight:800">${esc(d.name || '示例昵称')}</div>
-            <div style="font-size:11px;opacity:.8;margin-top:2px">${esc(d.status || '示例状态')}</div>
+          <div style="width:30px;height:30px;border-radius:50%;background:#f2f3f5;color:#333;
+            display:grid;place-items:center;font-size:13px;font-weight:700">${esc(d.avatar || '抠')}</div>
+          <div style="flex:1;display:flex;align-items:center;gap:6px;background:#f2f3f5;border-radius:999px;padding:7px 12px">
+            <span style="font-size:12px;color:#b0b4bb">🔍</span>
+            <span style="font-size:12.5px;color:#b0b4bb">${esc(d.searchHint || '搜索')}</span>
           </div>
-          <div style="background:rgba(255,255,255,.18);border-radius:999px;padding:4px 10px;font-size:11px;font-weight:700">
-            ${esc(d.vip || '贵宾')}</div>
+          <div style="width:28px;height:28px;border-radius:50%;background:#f2f3f5;color:#555;
+            display:grid;place-items:center;font-size:16px;line-height:1">＋</div>
         </div>
-        <div style="display:flex;gap:16px;margin-top:14px">${tabs}</div>
+        <div style="display:flex;gap:18px;margin-top:12px">
+          ${(d.tabs || ['消息', '联系人', '动态']).map((t, i) =>
+            `<span style="font-size:13.5px;font-weight:${i === 0 ? 700 : 400};color:${i === 0 ? '#111' : '#9aa0a6'};
+              position:relative;padding-bottom:5px">${esc(t)}${i === 0 ? `<i style="position:absolute;left:50%;bottom:0;
+              transform:translateX(-50%);width:18px;height:3px;border-radius:2px;background:${BLUE}"></i>` : ''}</span>`).join('')}
+        </div>
       </div>
-      <div style="display:flex;gap:8px;padding:10px 14px;background:#fff">
-        <div style="flex:1;background:#f2f3f5;border-radius:999px;padding:8px 13px;font-size:12px;color:#a0a4ab">
-          ${esc(d.searchHint || '示例：搜索会话')}</div>
-      </div>
-      ${rows || '<div style="padding:20px;text-align:center;color:#a0a4ab;font-size:12px">示例：暂无会话</div>'}
-      <div style="height:56px"></div>
-      <div style="position:sticky;bottom:0;display:flex;justify-content:space-around;padding:9px 0 16px;
-        background:#fff;border-top:1px solid #ececec;font-size:9.5px;color:#9aa0a6">
-        <div style="text-align:center;color:${A};font-weight:800">●<div>消息</div></div>
-        <div style="text-align:center">◎<div>联系人</div></div>
-        <div style="text-align:center">◍<div>群聊</div></div>
-        <div style="text-align:center">☺<div>我的</div></div>
+      ${rows || '<div style="padding:26px;text-align:center;color:#b0b4bb;font-size:12.5px">暂无会话</div>'}
+      <div style="height:52px"></div>
+      <div style="position:sticky;bottom:0;display:flex;justify-content:space-around;align-items:center;
+        padding:7px 0 14px;background:#fff;border-top:1px solid #ededed;font-size:9.5px;color:#b0b4bb">
+        <div style="text-align:center;color:${BLUE};font-weight:700"><div style="font-size:17px;line-height:1.2">💬</div>消息</div>
+        <div style="text-align:center"><div style="font-size:17px;line-height:1.2">👥</div>联系人</div>
+        <div style="text-align:center"><div style="font-size:17px;line-height:1.2">📺</div>动态</div>
+        <div style="text-align:center"><div style="font-size:17px;line-height:1.2">☰</div>我的</div>
       </div>`;
+
     return shell(body, '#f7f8fa');
 }
 
-/* ============================ 气泡（群聊 / 私聊共用） ============================ */
+const shell = (body, bg) => `<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>抠抠</title>
+<style>
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0;width:100%;max-width:460px;margin:0 auto;background:${bg};
+    font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;color:#111;
+    -webkit-font-smoothing:antialiased}
+</style></head><body>${body}</body></html>`;
+
+/* ---------------- 气泡（群聊 / 私聊） ---------------- */
 function bubbles(d, isGroup) {
     const msgs = (d.messages || []).map(m => {
         if (m.sys) {
-            return '<div style="text-align:center;margin:10px 0;font-size:11px;color:#9aa0a6">' + esc(m.text || '') + '</div>';
+            return `<div style="text-align:center;margin:12px 0"><span style="display:inline-block;background:rgba(0,0,0,.045);
+              color:#8a8f99;font-size:11.5px;padding:3px 9px;border-radius:5px">${esc(m.text || '')}</span></div>`;
+        }
+        if (m.time) {
+            return `<div style="text-align:center;margin:12px 0;font-size:11px;color:#b0b4bb">${esc(m.time)}</div>`;
         }
         const me = !!m.me;
-        const ava = '<div style="width:34px;height:34px;border-radius:9px;flex:0 0 34px;display:grid;place-items:center;'
-            + 'font-size:14px;font-weight:800;color:#fff;background:linear-gradient(150deg,' + A2 + ',' + A + ')">'
+        const ava = '<div style="width:38px;height:38px;border-radius:50%;flex:0 0 38px;display:grid;place-items:center;'
+            + 'font-size:14px;font-weight:700;color:#fff;background:' + (me ? BLUE : '#ffb3c7') + '">'
             + esc((m.name || '会').slice(0, 1)) + '</div>';
-        const bubble = '<div style="width:fit-content;max-width:100%;background:' + (me ? A : '#fff')
-            + ';color:' + (me ? '#fff' : '#1a1a1a')
-            + ';border:1px solid ' + (me ? 'transparent' : 'rgba(0,0,0,.08)')
-            + ';border-radius:' + (me ? '12px 4px 12px 12px' : '4px 12px 12px 12px')
-            + ';padding:9px 12px;font-size:13.5px;line-height:1.62;white-space:pre-wrap;text-align:left;'
-            + 'word-break:break-word;overflow-wrap:anywhere;'
-            + 'box-shadow:0 1px 2px rgba(0,0,0,.05)">' + esc(m.text || '') + '</div>';
+
+        const tri = me
+            ? 'border-left:6px solid ' + BLUE + ';border-top:5px solid transparent;border-bottom:5px solid transparent;'
+              + 'right:-6px;top:12px;'
+            : 'border-right:6px solid #fff;border-top:5px solid transparent;border-bottom:5px solid transparent;'
+              + 'left:-6px;top:12px;';
+        const bubble = '<div style="position:relative;width:fit-content;max-width:100%;'
+            + 'background:' + (me ? BLUE : '#fff') + ';color:' + (me ? '#fff' : '#111')
+            + ';border-radius:8px;padding:9px 12px;font-size:13.5px;line-height:1.6;white-space:pre-wrap;text-align:left;'
+            + 'word-break:break-word;overflow-wrap:anywhere;box-shadow:0 1px 3px rgba(0,0,0,.07)">'
+            + '<span style="position:absolute;width:0;height:0;' + tri + '"></span>'
+            + esc(m.text || '') + '</div>';
+
         const head = (!me && isGroup)
-            ? '<div style="font-size:11px;color:#9aa0a6;margin:0 0 4px 2px">' + esc(m.name || '示例群友')
-              + (m.role ? ' · ' + esc(m.role) : '') + '</div>'
+            ? '<div style="font-size:11px;color:#9aa0a6;margin:0 0 5px 1px">' + esc(m.name || '群友')
+              + (m.role ? '<span style="margin-left:5px;color:#8a8f99;background:#f2f3f5;border-radius:3px;padding:0 4px;font-size:10px">'
+                  + esc(m.role) + '</span>' : '') + '</div>'
             : '';
-        return '<div style="display:flex;gap:9px;padding:7px 0;width:100%;box-sizing:border-box;'
-            + (me ? 'justify-content:flex-end;' : '') + '">'
+
+        return '<div style="display:flex;gap:10px;padding:8px 0;' + (me ? 'justify-content:flex-end' : '') + '">'
             + (me ? '' : ava)
-            + '<div style="min-width:0;max-width:78%;display:flex;flex-direction:column;align-items:'
+            + '<div style="min-width:0;max-width:76%;display:flex;flex-direction:column;align-items:'
             + (me ? 'flex-end' : 'flex-start') + '">' + head + bubble + '</div></div>';
     }).join('');
 
     const title = isGroup
-        ? '<div style="font-size:12px;color:#9aa0a6;text-align:center;padding:6px 0 10px">'
-          + esc(d.title || '示例群名') + ' · ' + esc(d.count || '示例人数') + '</div>'
+        ? '<div style="font-size:12px;color:#9aa0a6;text-align:center;padding:2px 0 10px">'
+          + esc(d.title || '群聊') + (d.count ? ' · ' + esc(d.count) : '') + '</div>'
         : '';
 
-    return '<div style="width:100%;max-width:460px;margin:0 auto;padding:10px 12px;background:transparent;overflow:hidden">'
-        + title + msgs
-        + (d.hint ? '<div style="font-size:11px;color:#a8adb4;text-align:center;padding:8px 0 2px">' + esc(d.hint) + '</div>' : '')
-        + '</div>';
+    const input = d.showInput === false ? ''
+        : `<div style="position:sticky;bottom:0;display:flex;align-items:center;gap:8px;margin-top:10px;
+            padding:9px 10px;background:#fafafa;border-top:1px solid #ededed">
+            <div style="font-size:16px;color:#8a8f99">🎤</div>
+            <div style="flex:1;background:#fff;border:1px solid #e8e8ea;border-radius:8px;padding:8px 12px;
+              font-size:12.5px;color:#b0b4bb">${esc(d.inputHint || '发消息…')}</div>
+            <div style="font-size:16px;color:#8a8f99">😊</div>
+            <div style="font-size:16px;color:#8a8f99">＋</div>
+          </div>`;
+
+    return '<div style="width:100%;max-width:460px;margin:0 auto;background:transparent">'
+        + '<div style="padding:10px 12px 4px;overflow:hidden">' + title + msgs
+        + (d.hint ? '<div style="font-size:11px;color:#b0b4bb;text-align:center;padding:8px 0 4px">' + esc(d.hint) + '</div>' : '')
+        + '</div>' + input + '</div>';
 }
 
+/* 气泡页外壳：透明背景（贴进酒馆正文） */
 const chatShell = (body) => `<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1"><title>抠抠聊天</title>
 <style>
   *{box-sizing:border-box}
-  html,body{margin:0;padding:0;background:transparent;color:#1a1a1a;
-    font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;width:100%;overflow-x:hidden}
-  body{background:transparent}
+  html,body{margin:0;padding:0;background:transparent;color:#111;width:100%;overflow-x:hidden;
+    font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;-webkit-font-smoothing:antialiased}
 </style></head><body>${body}</body></html>`;
 
-/* 群聊气泡 */
-function group(d) {
-    return chatShell(bubbles(d, true));
-}
-
-/* 私聊气泡 */
-function dm(d) {
-    return chatShell(bubbles(d, false));
-}
+function group(d) { return chatShell(bubbles(d, true)); }
+function dm(d) { return chatShell(bubbles(d, false)); }
 
   return { home, group, dm };
+})();
+
+/* ================= ph.js ================= */
+const __m_ph = (() => {
+
+/**
+ * Pornhub 模板（黑橙）—— 列表 / 播放页 / 上传者
+ * 补上 z19.player + app:'ph' 缺失导致返回 null 的问题。
+ */
+
+const esc = (s) => String(s == null ? '' : s)
+    .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+
+const ORANGE = '#ff9000', BG = '#0c0c0e', CARD = '#16171b', LINE = '#282a32';
+
+const shell = (body) => `<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>Pornhub</title>
+<style>
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0;width:100%;max-width:460px;margin:0 auto;background:${BG};
+    color:#f5f6f8;font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;-webkit-font-smoothing:antialiased}
+  .hd{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:9px;padding:11px 14px;
+    background:#141519;border-bottom:1px solid ${LINE}}
+  .logo{font-size:16px;font-weight:900;letter-spacing:-.4px}
+  .logo b{background:${ORANGE};color:#000;border-radius:4px;padding:1px 5px;margin:0 1px}
+  .box{flex:1;background:#1d1e24;border-radius:999px;padding:7px 12px;font-size:11.5px;color:#8e929c}
+  .tabs{display:flex;gap:13px;padding:9px 14px;font-size:11.5px;color:#8e929c;overflow-x:auto;scrollbar-width:none}
+  .tabs::-webkit-scrollbar{display:none}
+  .tabs .on{color:${ORANGE};font-weight:800}
+  .row{display:flex;gap:10px;padding:11px 14px;border-bottom:1px solid #1b1c21}
+  .thumb{position:relative;width:132px;height:74px;flex:0 0 132px;border-radius:8px;padding:7px;
+    background:radial-gradient(circle at 55% 40%,#3a2408,#14100a 76%);font-size:9.5px;color:#f0e2cd;
+    display:flex;align-items:flex-end;line-height:1.35}
+  .thumb .q{position:absolute;left:5px;top:5px;background:${ORANGE};color:#000;font-size:8.5px;font-weight:900;
+    padding:0 5px;border-radius:3px}
+  .thumb .du{position:absolute;right:5px;bottom:5px;background:rgba(0,0,0,.75);font-size:9px;padding:1px 5px;border-radius:3px}
+  .meta{flex:1;min-width:0}
+  .t{font-size:12.5px;font-weight:700;line-height:1.4;display:-webkit-box;-webkit-line-clamp:2;
+    -webkit-box-orient:vertical;overflow:hidden}
+  .s{font-size:10.5px;color:#8e929c;margin-top:5px}
+
+  /* 播放页 */
+  .stage{position:relative;min-height:210px;padding:12px;display:flex;flex-direction:column;
+    justify-content:space-between;background:radial-gradient(circle at 60% 35%,#3a2408 0%,#0a0a0c 78%);
+    border-bottom:2px solid ${ORANGE}}
+  .stop{display:flex;justify-content:space-between;align-items:center;font-size:10.5px}
+  .tagq{background:${ORANGE};color:#000;font-weight:900;padding:2px 7px;border-radius:4px}
+  .desc{background:rgba(0,0,0,.55);border-left:3px solid ${ORANGE};border-radius:0 8px 8px 0;
+    padding:9px 11px;font-size:12px;line-height:1.65;white-space:pre-wrap}
+  .bar{height:4px;background:rgba(255,255,255,.16);border-radius:3px;overflow:hidden;margin-top:10px}
+  .bar i{display:block;height:100%;background:${ORANGE}}
+  .pinfo{padding:12px 14px}
+  .ptitle{font-size:15px;font-weight:800;line-height:1.45}
+  .prow2{display:flex;align-items:center;gap:9px;margin-top:9px;font-size:11.5px;color:#8e929c}
+  .pav{width:26px;height:26px;border-radius:50%;background:linear-gradient(140deg,#ffb02e,#f26d00);
+    display:grid;place-items:center;font-size:11px;font-weight:800;color:#000}
+  .tags{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+  .tg{font-size:10px;background:#1d1e24;border:1px solid ${LINE};border-radius:999px;padding:2px 8px;color:#c9c9d1}
+  .sec{padding:4px 14px 10px;font-size:12px;color:${ORANGE};font-weight:800}
+</style></head><body>${body}</body></html>`;
+
+const header = (d) => `
+  <div class="hd"><div class="logo">Porn<b>hub</b></div>
+    <div class="box">${esc(d.searchHint || '搜索视频 / 演员 / 频道')}</div></div>`;
+
+const row = (it, cmd) => `
+  <div class="row"${cmd ? ` data-cmd="${esc(cmd)}"` : ''}>
+    <div class="thumb">${it.quality ? `<span class="q">${esc(it.quality)}</span>` : ''}
+      <span>${esc(it.cover || '示例画面')}</span>
+      ${it.duration ? `<span class="du">${esc(it.duration)}</span>` : ''}</div>
+    <div class="meta"><div class="t">${esc(it.title || '示例标题')}</div>
+      <div class="s">${esc(it.author || '示例作者')}${it.views ? ' · ' + esc(it.views) : ''}${it.time ? ' · ' + esc(it.time) : ''}</div></div>
+  </div>`;
+
+/* ---------------- 列表 ---------------- */
+function feed(d) {
+    const tabs = (d.tabs || ['推荐', '热门', '最新', '订阅', '频道', '演员']).map((t, i) =>
+        `<span class="${i === 0 ? 'on' : ''}">${esc(t)}</span>`).join('');
+    const rows = (d.items || []).map(it =>
+        row(it, `生成Pornhub播放页，${it.title || ''}`)).join('');
+    return shell(`${header(d)}<div class="tabs">${tabs}</div>
+      ${rows || '<div class="row"><div class="meta"><div class="t">暂无内容</div></div></div>'}`);
+}
+
+/* ---------------- 播放页 ---------------- */
+function player(d) {
+    const tags = (d.tags || []).map(t => `<span class="tg">${esc(t)}</span>`).join('');
+    const related = (d.related || []).map(it => row(it, `生成Pornhub播放页，${it.title || ''}`)).join('');
+    const pct = Math.max(0, Math.min(100, Number(d.progress) || 0));
+
+    const body = `
+      ${header(d)}
+      <div class="stage">
+        <div class="stop"><span class="tagq">${esc(d.quality || 'HD')}</span>
+          <span style="color:#8e929c">${esc(d.duration || '00:00')}</span></div>
+        <div class="desc">${esc(d.frameDesc || d.desc || '示例画面描述')}</div>
+        <div class="bar"><i style="width:${pct}%"></i></div>
+      </div>
+      <div class="pinfo">
+        <div class="ptitle">${esc(d.title || '示例标题')}</div>
+        <div class="prow2"><div class="pav">${esc((d.author || '示').slice(0, 1))}</div>
+          <span>${esc(d.author || '示例作者')}</span>
+          <span style="margin-left:auto">${esc(d.views || '')}${d.likes ? ' · 👍 ' + esc(d.likes) : ''}</span></div>
+        ${tags ? `<div class="tags">${tags}</div>` : ''}
+      </div>
+      ${related ? `<div class="sec">相关视频</div>${related}` : ''}`;
+    return shell(body);
+}
+
+/* ---------------- 上传者主页 ---------------- */
+function profile(d) {
+    const st = d.stats || {};
+    const rows = (d.videos || []).map(it => row(it, `生成Pornhub播放页，${it.title || ''}`)).join('');
+    const body = `
+      ${header(d)}
+      <div style="padding:14px;display:flex;align-items:center;gap:12px;border-bottom:1px solid ${LINE}">
+        <div class="pav" style="width:52px;height:52px;font-size:19px">${esc((d.name || '示').slice(0, 1))}</div>
+        <div>
+          <div style="font-size:15px;font-weight:800">${esc(d.name || '示例作者')}</div>
+          <div style="font-size:11px;color:#8e929c;margin-top:3px">${esc(d.tag || '')}</div>
+          <div style="font-size:11px;color:#8e929c;margin-top:4px">
+            视频 ${esc(st.videos || '-')} · 观看 ${esc(st.views || '-')} · 订阅 ${esc(st.subs || '-')}</div>
+        </div>
+      </div>
+      <div class="pinfo" style="font-size:12px;color:#c9c9d1;line-height:1.7">${esc(d.bio || '')}</div>
+      ${rows}`;
+    return shell(body);
+}
+
+  return { feed, player, profile };
 })();
 
 /* ================= templates.js ================= */
@@ -3128,6 +3276,7 @@ const __m_templates = (() => {
   const PD = __m_pdd;
   const { orderHTML } = __m_order;
   const QQ = __m_qq;
+  const PH = __m_ph;
 /**
  * Z19 模板：把模型输出的 JSON 渲染成固定样式的页面。
  * 样式与设计稿一致，模型只负责填内容，改不了结构。
@@ -3458,6 +3607,14 @@ function build(data) {
 
     // 通用：交割页（订单轨迹 + 现场 + 商家回复）
     if (t === 'z19.order') return orderHTML(data);
+
+    // Pornhub：列表 / 播放页 / 上传者
+    if (data.app === 'ph') {
+        if (t === 'z19.feed') return PH.feed(data);
+        if (t === 'z19.player') return PH.player(data);
+        if (t === 'z19.detail' || t === 'z19.post') return PH.player(data);
+        if (t === 'z19.profile') return PH.profile(data);
+    }
 
     // 抠抠：主页 / 群聊气泡 / 私聊气泡
     if (data.app === 'qq') {
