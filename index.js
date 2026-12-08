@@ -2976,6 +2976,145 @@ function orderHTML(d) {
   return { orderHTML };
 })();
 
+/* ================= qq.js ================= */
+const __m_qq = (() => {
+
+/**
+ * 抠抠（QQ 色情化版）模板
+ * 三种视图：
+ *   home()  会话列表主页（手机壳样式）
+ *   group() 群聊气泡（无壳、透明，直接塞进酒馆正文）
+ *   dm()    私聊气泡（同上）
+ * 内容全部来自模型 JSON；除指令外不含任何固定文案。
+ */
+
+const esc = (s) => String(s == null ? '' : s)
+    .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+
+const A = '#c02b6d';        // 抠抠主色（暗玫红）
+const A2 = '#ff5c8a';
+
+const shell = (body, bg = '#f2f3f5') => `<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>抠抠</title>
+<style>
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0;width:100%;max-width:460px;margin:0 auto;
+    font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;background:${bg};color:#1a1a1a}
+</style></head><body>${body}</body></html>`;
+
+/* ============================ 主页（会话列表） ============================ */
+function home(d) {
+    const rows = (d.chats || []).map(c => `
+      <div style="display:flex;gap:11px;padding:12px 14px;background:#fff;border-bottom:1px solid #f0f0f0">
+        <div style="width:46px;height:46px;border-radius:${c.type === 'group' ? '12px' : '50%'};flex:0 0 46px;
+          display:grid;place-items:center;font-size:18px;font-weight:800;color:#fff;
+          background:linear-gradient(150deg,${A2},${A})">${esc(c.avatar || (c.name || '会').slice(0, 1))}</div>
+        <div style="flex:1;min-width:0">
+          <div style="display:flex;justify-content:space-between;gap:8px">
+            <b style="font-size:14.5px">${esc(c.name || '示例会话')}</b>
+            <span style="font-size:10.5px;color:#a0a4ab;flex:0 0 auto">${esc(c.time || '示例时间')}</span>
+          </div>
+          <div style="font-size:12px;color:#8b8f96;margin-top:5px;overflow:hidden;
+            text-overflow:ellipsis;white-space:nowrap">${esc(c.preview || '示例预览')}</div>
+        </div>
+        ${c.badge ? `<div style="align-self:center;min-width:18px;height:18px;border-radius:9px;background:#ff3b30;
+          color:#fff;font-size:10.5px;font-weight:800;display:grid;place-items:center;padding:0 5px">${esc(c.badge)}</div>` : ''}
+      </div>`).join('');
+
+    const tabs = (d.tabs || ['消息', '联系人', '群聊', '空间']).map((t, i) =>
+        `<span style="font-size:13px;font-weight:${i === 0 ? 800 : 600};color:${i === 0 ? '#fff' : 'rgba(255,255,255,.72)'}">${esc(t)}</span>`).join('');
+
+    const body = `
+      <div style="background:linear-gradient(180deg,${A},#a02159);padding:14px 14px 12px;color:#fff">
+        <div style="display:flex;align-items:center;gap:10px">
+          <div style="width:38px;height:38px;border-radius:50%;background:rgba(255,255,255,.22);
+            display:grid;place-items:center;font-size:17px;font-weight:800">${esc(d.avatar || '抠')}</div>
+          <div style="flex:1">
+            <div style="font-size:15px;font-weight:800">${esc(d.name || '示例昵称')}</div>
+            <div style="font-size:11px;opacity:.8;margin-top:2px">${esc(d.status || '示例状态')}</div>
+          </div>
+          <div style="background:rgba(255,255,255,.18);border-radius:999px;padding:4px 10px;font-size:11px;font-weight:700">
+            ${esc(d.vip || '贵宾')}</div>
+        </div>
+        <div style="display:flex;gap:16px;margin-top:14px">${tabs}</div>
+      </div>
+      <div style="display:flex;gap:8px;padding:10px 14px;background:#fff">
+        <div style="flex:1;background:#f2f3f5;border-radius:999px;padding:8px 13px;font-size:12px;color:#a0a4ab">
+          ${esc(d.searchHint || '示例：搜索会话')}</div>
+      </div>
+      ${rows || '<div style="padding:20px;text-align:center;color:#a0a4ab;font-size:12px">示例：暂无会话</div>'}
+      <div style="height:56px"></div>
+      <div style="position:sticky;bottom:0;display:flex;justify-content:space-around;padding:9px 0 16px;
+        background:#fff;border-top:1px solid #ececec;font-size:9.5px;color:#9aa0a6">
+        <div style="text-align:center;color:${A};font-weight:800">●<div>消息</div></div>
+        <div style="text-align:center">◎<div>联系人</div></div>
+        <div style="text-align:center">◍<div>群聊</div></div>
+        <div style="text-align:center">☺<div>我的</div></div>
+      </div>`;
+    return shell(body, '#f7f8fa');
+}
+
+/* ============================ 气泡（群聊 / 私聊共用） ============================ */
+function bubbles(d, isGroup) {
+    const msgs = (d.messages || []).map(m => {
+        if (m.sys) {
+            return '<div style="text-align:center;margin:10px 0;font-size:11px;color:#9aa0a6">' + esc(m.text || '') + '</div>';
+        }
+        const me = !!m.me;
+        const ava = '<div style="width:34px;height:34px;border-radius:9px;flex:0 0 34px;display:grid;place-items:center;'
+            + 'font-size:14px;font-weight:800;color:#fff;background:linear-gradient(150deg,' + A2 + ',' + A + ')">'
+            + esc((m.name || '会').slice(0, 1)) + '</div>';
+        const bubble = '<div style="width:fit-content;max-width:100%;background:' + (me ? A : '#fff')
+            + ';color:' + (me ? '#fff' : '#1a1a1a')
+            + ';border:1px solid ' + (me ? 'transparent' : 'rgba(0,0,0,.08)')
+            + ';border-radius:' + (me ? '12px 4px 12px 12px' : '4px 12px 12px 12px')
+            + ';padding:9px 12px;font-size:13.5px;line-height:1.62;white-space:pre-wrap;text-align:left;'
+            + 'word-break:break-word;overflow-wrap:anywhere;'
+            + 'box-shadow:0 1px 2px rgba(0,0,0,.05)">' + esc(m.text || '') + '</div>';
+        const head = (!me && isGroup)
+            ? '<div style="font-size:11px;color:#9aa0a6;margin:0 0 4px 2px">' + esc(m.name || '示例群友')
+              + (m.role ? ' · ' + esc(m.role) : '') + '</div>'
+            : '';
+        return '<div style="display:flex;gap:9px;padding:7px 0;width:100%;box-sizing:border-box;'
+            + (me ? 'justify-content:flex-end;' : '') + '">'
+            + (me ? '' : ava)
+            + '<div style="min-width:0;max-width:78%;display:flex;flex-direction:column;align-items:'
+            + (me ? 'flex-end' : 'flex-start') + '">' + head + bubble + '</div></div>';
+    }).join('');
+
+    const title = isGroup
+        ? '<div style="font-size:12px;color:#9aa0a6;text-align:center;padding:6px 0 10px">'
+          + esc(d.title || '示例群名') + ' · ' + esc(d.count || '示例人数') + '</div>'
+        : '';
+
+    return '<div style="width:100%;max-width:460px;margin:0 auto;padding:10px 12px;background:transparent;overflow:hidden">'
+        + title + msgs
+        + (d.hint ? '<div style="font-size:11px;color:#a8adb4;text-align:center;padding:8px 0 2px">' + esc(d.hint) + '</div>' : '')
+        + '</div>';
+}
+
+const chatShell = (body) => `<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>抠抠聊天</title>
+<style>
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0;background:transparent;color:#1a1a1a;
+    font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;width:100%;overflow-x:hidden}
+  body{background:transparent}
+</style></head><body>${body}</body></html>`;
+
+/* 群聊气泡 */
+function group(d) {
+    return chatShell(bubbles(d, true));
+}
+
+/* 私聊气泡 */
+function dm(d) {
+    return chatShell(bubbles(d, false));
+}
+
+  return { home, group, dm };
+})();
+
 /* ================= templates.js ================= */
 const __m_templates = (() => {
   const { build2 } = __m_apps;
@@ -2988,6 +3127,7 @@ const __m_templates = (() => {
   const GF = __m_goofish;
   const PD = __m_pdd;
   const { orderHTML } = __m_order;
+  const QQ = __m_qq;
 /**
  * Z19 模板：把模型输出的 JSON 渲染成固定样式的页面。
  * 样式与设计稿一致，模型只负责填内容，改不了结构。
@@ -3318,6 +3458,13 @@ function build(data) {
 
     // 通用：交割页（订单轨迹 + 现场 + 商家回复）
     if (t === 'z19.order') return orderHTML(data);
+
+    // 抠抠：主页 / 群聊气泡 / 私聊气泡
+    if (data.app === 'qq') {
+        if (t === 'z19.feed') return QQ.home(data);
+        if (t === 'z19.chat') return data.mode === 'group' ? QQ.group(data) : QQ.dm(data);
+        if (t === 'z19.detail') return data.mode === 'group' ? QQ.group(data) : QQ.dm(data);
+    }
 
     // 𝕏 推特：信息流 / 私信（此前缺失，会掉到通用模板导致串版）
     if (data.app === 'x') {
